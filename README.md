@@ -1,89 +1,34 @@
-# inventory-order-management-system
-A business management application designed to streamline inventory tracking, product management, supplier management, stock monitoring, low-stock alerts, order processing and business reporting.
-# 📦 Stockroom – Inventory & Order Management System
+# Stockroom | Inventory & Order Management System
+JBAS internship • Team 4 • Python Flask, SQLite, HTML, CSS and JavaScript
 
-## 📌 Project Overview
+## Run on Windows
+Extract the entire ZIP to a writable folder. Install Python 3.11–3.13 with pip. Double-click Start.bat and wait for Flask to start. Internet is needed to install Flask the first time. Keep the terminal open and visit http://127.0.0.1:8004 in Chrome or Edge. Stop with Ctrl+C. If port 8004 is occupied change the port at the bottom of app.py and use that port in your browser.
 
-Stockroom is a business management application designed
-to help organizations manage inventory, products,
-suppliers and customer orders efficiently.
+Manual setup for macOS/Linux from the extracted folder:
 
-The system provides a centralized platform to monitor
-stock availability and streamline business operations.
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    python app.py
 
-## 🚀 Features
+On Windows Command Prompt use py -3 for the first command and .venv\Scripts\activate.bat for the second.
 
-- Product management
-- Inventory management
-- Supplier management
-- Stock availability tracking
-- Low-stock alerts
-- Order creation and processing
-- Order cancellation
-- Inventory updates
-- Business dashboard
-- Order and inventory reports
+## Accounts
+Select Admin or Staff. Both demo accounts use Team4Demo! as the password.
+Both roles can receive stock, view history, manage orders and export reports. Only Admin can create or edit products and write off damaged units. Use fictional data only. This local classroom server has shared demo credentials. Do not expose it to the internet.
 
-## 🎯 Project Objectives
+## Five-minute demonstration
+1. Sign in as Admin. Five products appear. The optical mouse and USB hub need replenishment. Receive 5 USB hubs against delivery reference IN-01. The hub leaves the alert list.
+2. Choose New order. Enter a fictional customer, 2 wireless keyboards and 1 USB-C cable. The total should be ₹2,847.50. Reserve stock. Available quantities drop to 12 and 29.
+3. Under Orders open View. Print or save the order summary as a PDF. Cancel the pending order. Quantities return to 14 and 30. Inspect Stock history for the reversal.
+4. Place another order for 2 mice and complete it. Completed sales increase by ₹898.00. Four mice remain. Completed and cancelled orders are final.
+5. Create a product, change its selling price, then write off one damaged unit with a reason. Sign in as Staff to compare permissions.
+6. Search each tab and export CSV. Exports include all rows on that tab regardless of search. Open using UTF-8.
 
-- Reduce manual inventory management.
-- Prevent stock shortages.
-- Improve order processing efficiency.
-- Maintain accurate inventory records.
-- Support business decision-making.
-
-## 📊 Sample Inventory
-
-| Product | Stock | Status |
-|---------|-------|--------|
-| Laptop | 25 | Available |
-| Keyboard | 15 | Available |
-| Mouse | 3 | Low Stock |
-| Monitor | 0 | Out of Stock |
-
-## 🔄 Application Workflow
-
-1. Register suppliers.
-2. Add products.
-3. Update available stock.
-4. Create customer orders.
-5. Process orders.
-6. Monitor remaining inventory.
-7. Generate business reports.
-
-## 🔮 Future Enhancements
-
-- Barcode and QR code scanning
-- Invoice generation
-- GST integration
-- Multiple warehouse management
-- AI-based demand forecasting
-
-## 📚 Learning Outcomes
-
-- Inventory management concepts
-- Database relationships
-- Business logic implementation
-- CRUD operations
-- Report generation
-
-## 👨‍💻 Developer
-
-- Developer 1 :Geetha S , Developer 2: Deepitha N R
-- Course: Bachelor of Computer Applications (BCA)
-- College: SDC College, Kolar
-
-
-## 🏢 Internship Organization
-
-JB Arrowstar Solutions Pvt. Ltd. (JBAS)
-Bangalore, Karnataka, India
-
-Website: https://www.jbas.co.in
-
-## 🙏 Acknowledgement
-
-This project was developed as part of my internship at
-JB Arrowstar Solutions Pvt. Ltd. to gain practical
-knowledge of enterprise applications, inventory
-management and business process automation.
+## Design and testing
+- app.py creates stock.db on first start and implements server-rendered routes. templates holds the forms and printable summary. static contains the CSS and browser logic.
+- Products store SKU, name, supplier, category, price in paise, alert threshold and available units. Alerts trigger at or below the threshold. Available at retail uses current selling prices. It is neither cost valuation nor profit.
+- Each order has one or more lines with saved product labels and prices. A pending order immediately reduces available stock. Completion adds to sales with no further stock deduction. Cancellation restores all quantities once. All changes for one order use a single SQLite transaction.
+- Movements store signed quantity, balance, actor, reason and time in IST. Order summaries exclude taxes and payments. This project does not issue GST invoices.
+- Run python test_stock.py from an activated environment or .venv\Scripts\python.exe test_stock.py on Windows. Tests use an isolated temporary database and cover access, duplicate SKUs, receiving, adjustments, overselling, price history, cancellation, completion, rendered pages and reports.
+- Restarting signs users out. Records persist in stock.db. To reset the demo, stop the server and move stock.db to a private backup location before restarting. Exclude databases and .venv when sharing the project.

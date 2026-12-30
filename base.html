@@ -1,0 +1,6 @@
+{% macro token() %}<input type="hidden" name="token" value="{{session.token}}">{% endmacro %}
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stockroom | JBAS Team 4</title>
+<link rel="stylesheet" href="/static/style.css">
+<body><header><strong><i>▦</i> Stockroom</strong>
+{% if session.user %}<form method="post" action="/logout">{{ token() }}<span>{{session.user|title}}</span> <button>Sign out</button></form>{% else %}JBAS / TEAM 04{% endif %}</header>
+<main>{% for m in get_flashed_messages() %}<aside>{{m}}</aside>{% endfor %}{% block body %}{% endblock %}</main></body></html>

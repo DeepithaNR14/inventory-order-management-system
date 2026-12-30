@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block body %}<article class="card"><small>ORDER SUMMARY · {{o.state}}</small><h1>Order #{{o.id}}</h1><p>{{o.created}} IST · {{o.actor}}</p><h2>{{o.customer}}</h2>{{o.contact}}
+<table><tr><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>{% for l in lines %}<tr><td>{{l.label}}</td><td>{{l.units}}</td><td>{{l.price|money}}</td><td>{{(l.price*l.units)|money}}</td></tr>{% endfor %}</table>
+<h2>Order total · {{total|money}}</h2><p>For classroom use. No taxes calculated.</p><nav><a href="/#orders">Back to orders</a><button class="primary" onclick="window.print()">Print / Save PDF</button></nav></article>{% endblock %}

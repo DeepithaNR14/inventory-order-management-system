@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block body %}
+{% set admin=session.user=='admin' %}
+{% macro line(action,id,text) %}<form class="inline" action="/save/{{action}}/{{id}}" method="post" onsubmit="return confirm('Confirm this final decision?')">{{token()}}<button>{{text}}</button></form>{% endmacro %}
+{% macro product_form(p) %}
+<dialog id="product{{p.id if p else 0}}"><form method="post" action="/save/product/{{p.id if p else 0}}">{{token()}}
+<h2>{{'Edit' if p else 'New'}} product</h2>
+{% for k in ['sku','name','category','supplier'] %}<label>{{k|upper if k=='sku' else k|title}}<input name="{{k}}" maxlength="100" value="{{p[k] if p else ''}}" required></label>{% endfor %}
+<label>Selling price (₹)<input type="number" step=".01" min=".01" max="999999.99" name="price" value="{{p.price/100 if p else ''}}" required></label>
+<label>Low-stock threshold<input type="number" min="0" name="minimum" value="{{p.minimum if p else 5}}" required></label>
+{% if not p %}<label>Opening units<input name="opening" type="number" min="0" value="0" required></label>{% endif %}
+<button class="primary">Save product</button> <button type="button" onclick="this.closest('dialog').close()">Cancel</button></form></dialog>{% endmacro %}
+<div class="row"><div><small>JBAS / TEAM 04</small><h1>Store overview</h1></div><div>{% if admin %}<button data-open="product0">+ Product</button>{% endif %} <button class="primary" data-open="cart">+ New order</button></div></div>
+<div class="metrics">{% for label,n in [('Available at retail',value|money),('Completed sales',sales|money),('Pending orders',pending),('Low or empty',low|length)] %}<article class="card">{{label}}<b>{{n}}</b></article>{% endfor %}</div>
+{% if low %}<aside><b>Restock</b> &nbsp; {% for p in low %}{{p.name}} ({{p.qty}}){% if not loop.last %} · {% endif %}{% endfor %}</aside>{% endif %}
+<nav><a href="#inventory">Inventory</a><a href="#orders">Orders</a><a href="#movements">Stock history</a></nav>
+{% for k in ['inventory','orders','movements'] %}
+<section class="card panel" data-tab="{{k}}" hidden><div class="row"><input type="search" placeholder="Search {{k}}" aria-label="Search {{k}}"><a href="/report/{{k}}">Export all CSV ↓</a></div><div class="scroll"><table>
+{% if k=='inventory' %}<thead><tr><th>Product / SKU</th><th>Category · Supplier</th><th>Unit price</th><th>Available</th><th>Actions</th></tr></thead><tbody>
+{% for p in products %}<tr><td><b>{{p.name}}</b><br>{{p.sku}}</td><td>{{p.category}} · {{p.supplier}}</td><td>{{p.price|money}}</td><td><span class="{{'warn' if p.qty<=p.minimum else 'ok'}}">{{p.qty}} units</span><br>Min {{p.minimum}}</td><td>
+<button data-move="receive" data-id="{{p.id}}">Receive</button>
+{% if admin %}<button data-move="adjust" data-id="{{p.id}}">Write off</button> <button data-open="product{{p.id}}">Edit</button>{% endif %}</td></tr>{% endfor %}
+{% elif k=='orders' %}<thead><tr><th>Order</th><th>Customer</th><th>Value</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for o in orders %}<tr><td>#{{o.id}} · {{o.created}} IST</td><td>{{o.customer}}</td><td>{{o.total|money}}</td><td>{{o.state}}</td><td><a href="/order/{{o.id}}">View</a> {% if o.state=='Pending' %}{{line('complete',o.id,'Complete')}} {{line('cancel',o.id,'Cancel')}}{% endif %}</td></tr>{% else %}<tr><td colspan="5">No orders yet. Select New order to start.</td></tr>{% endfor %}
+{% else %}<thead><tr><th>Time (IST)</th><th>Product</th><th>Change</th><th>Balance</th><th>Reason</th><th>By</th></tr></thead><tbody>
+{% for m in logs %}<tr><td>{{m.created}}</td><td>{{m.sku}} · {{m.name}}</td><td>{{'+' if m.delta>0 else ''}}{{m.delta}}</td><td>{{m.balance}}</td><td>{{m.reason}}</td><td>{{m.actor}}</td></tr>{% endfor %}
+{% endif %}</tbody></table></div></section>{% endfor %}
+{% if admin %}{{product_form(none)}}{% for p in products %}{{product_form(p)}}{% endfor %}{% endif %}
+<dialog id="stock"><form method="post">{{token()}}<h2></h2><label>Units<input type="number" name="amount" min="1" required></label><label>Reason or delivery reference<input name="reason" maxlength="100" required></label><button class="primary">Confirm</button> <button type="button" onclick="this.closest('dialog').close()">Cancel</button></form></dialog>
+<dialog id="cart"><form action="/save/order/0" method="post">{{token()}}<h2>New order</h2><label>Customer<input name="customer" maxlength="100" required></label><label>Contact (optional)<input name="contact" maxlength="100"></label>
+{% for p in products if p.qty %}<div class="row item"><div>{{p.name}} · {{p.sku}}<br>{{p.price|money}} · {{p.qty}} left</div><input aria-label="{{p.sku}} quantity" type="number" min="0" placeholder="0" max="{{p.qty}}" name="qty_{{p.id}}" data-price="{{p.price}}"></div>{% endfor %}
+<h2 id="total">₹0.00</h2><button class="primary" id="place" disabled>Reserve stock</button> <button type="button" onclick="this.closest('dialog').close()">Cancel</button></form></dialog>
+<script src="/static/app.js"></script>{% endblock %}

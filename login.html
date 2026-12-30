@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block body %}
+<section class="login"><div class="hero"><small>INVENTORY & ORDERS</small><h1>From shelf<br>to sale.</h1><p>Track stock, prepare orders and review every movement.</p></div>
+<form class="card" method="post" action="/login">{{token()}}<h2>Sign in</h2><label>Account<select name="user"><option value="admin">Admin</option><option value="staff">Staff</option></select></label>
+<label>Password<input name="password" type="password" required></label><button class="primary">Open workspace →</button><p>Demo password · Team4Demo!</p></form></section>{% endblock %}
